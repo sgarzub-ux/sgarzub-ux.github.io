@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINEA — Tu empresa merece estar en LINEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Azeret+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+  const firebaseConfig = {
+    apiKey: "TU_API_KEY",
+    authDomain: "TU_PROJECT.firebaseapp.com",
+    projectId: "TU_PROJECT_ID",
+    storageBucket: "TU_PROJECT.appspot.com",
+    messagingSenderId: "TU_SENDER_ID",
+    appId: "TU_APP_ID"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window._firebaseDB = db;
+  window._firebaseAddDoc = addDoc;
+  window._firebaseCollection = collection;
+  window._firebaseTimestamp = serverTimestamp;
+  window._firebaseReady = true;
+  window._scriptURL = "https://script.google.com/macros/s/TU_SCRIPT_ID/exec";
+</script>
+
+<style>
+/* =============================================
+   ROOT & RESET
+============================================= */
+:root {
+  --bg:        #080807;
+  --bg2:       #101010;
+  --bg3:       #171714;
+  --bg4:       #1e1e1a;
+  --ink:       #f2ede4;
+  --ink-dim:   rgba(242,237,228,0.5);
+  --ink-ghost: rgba(242,237,228,0.2);
+  --accent:    #e8622a;      /* warm terracotta-orange */
+  --accent-h:  #f07040;      /* hover — brighter */
+  --accent-d:  #c04a18;      /* darker */
+  --wire:      rgba(232,98,42,0.3);
+  --wire-f:    rgba(232,98,42,0.1);
+  --serif:     'Playfair Display', Georgia, serif;
+  --dance:     'Dancing Script', cursive;
+  --sans:      'DM Sans', sans-serif;
+  --mono:      'Azeret Mono', monospace;
+  --ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease2:     cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  cursor: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =============================================
+   CURSOR
+============================================= */
+#cur-dot {
+  position:fixed; z-index:9999;
+  width:7px; height:7px;
+  background:var(--accent);
+  border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:width .15s, height .15s, background .2s;
+}
+#cur-ring {
+  position:fixed; z-index:9998;
+  width:38px; height:38px;
+  border:1px solid var(--accent);
+  border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  opacity:.35;
+  transition:width .5s var(--ease), height .5s var(--ease), opacity .3s;
+}
+body.hov #cur-dot { width:4px; height:4px; }
+body.hov #cur-ring { width:60px; height:60px; opacity:.6; }
+
+/* =============================================
+   THE LINE — animated SVG
+============================================= */
+#the-line {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none;
+  z-index:0; overflow:visible;
+}
+#line-path {
+  fill:none;
+  stroke:var(--accent);
+  stroke-width:1.2;
+  opacity:.15;
+  stroke-dasharray:5000;
+  stroke-dashoffset:5000;
+  filter:drop-shadow(0 0 8px rgba(232,98,42,.5));
+  transition: stroke-dashoffset 3s var(--ease);
+}
+
+/* =============================================
+   NAV
+============================================= */
+#nav {
+  position:fixed; top:0; left:0; right:0;
+  z-index:500; height:68px;
+  padding:0 48px;
+  display:flex; align-items:center; justify-content:space-between;
+  transition:background .4s, border-color .4s;
+  border-bottom:1px solid transparent;
+}
+#nav.solid {
+  background:rgba(8,8,7,.92);
+  backdrop-filter:blur(20px);
+  border-bottom-color:var(--wire-f);
+}
+.nav-logo {
+  font-family:var(--mono);
+  font-size:.95rem;
+  letter-spacing:.35em;
+  color:var(--ink);
+  text-decoration:none;
+}
+.nav-logo .la { color:var(--accent); }
+.nav-pill {
+  display:flex; align-items:center; gap:2px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--ink-ghost);
+  border-radius:100px;
+  padding:4px;
+  position:relative;
+}
+/* Sliding highlight behind nav tabs */
+#nav-pill-slider {
+  position:absolute;
+  top:4px; left:4px;
+  height:calc(100% - 8px);
+  background:var(--accent);
+  border-radius:100px;
+  transition: transform 0.45s cubic-bezier(0.76,0,0.24,1), width 0.45s cubic-bezier(0.76,0,0.24,1);
+  z-index:0;
+  pointer-events:none;
+}
+.nav-tab {
+  font-family:var(--mono); font-size:.58rem;
+  letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-dim);
+  padding:7px 16px; border-radius:100px;
+  border:none; background:none; cursor:none;
+  transition:color .3s; white-space:nowrap;
+  position:relative; z-index:1;
+}
+.nav-tab.active { color:#fff; }
+.nav-tab:hover:not(.active) { color:var(--ink); }
+.nav-cta {
+  font-family:var(--mono); font-size:.58rem;
+  letter-spacing:.12em; text-transform:uppercase;
+  background:var(--accent); color:#fff;
+  padding:9px 22px; border-radius:100px;
+  text-decoration:none; cursor:none;
+  transition:opacity .3s, transform .2s;
+}
+.nav-cta:hover { opacity:.85; transform:scale(1.03); }
+
+/* =============================================
+   PAGE SYSTEM — CAROUSEL
+============================================= */
+#pages-viewport {
+  position:relative; overflow:hidden;
+  width:100%; z-index:2;
+}
+#pages-track {
+  display:flex;
+  width:600%; /* 6 pages */
+  transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+.page {
+  width:calc(100% / 6);
+  flex-shrink:0;
+  min-height:100vh;
+  padding-top:68px;
+  position:relative;
+}
+.page.active { /* kept for JS compatibility */ }
+
+/* =============================================
+   GLOBAL HELPERS
+============================================= */
+.chip {
+  font-family:var(--mono); font-size:.52rem;
+  letter-spacing:.25em; text-transform:uppercase;
+  color:var(--accent); display:inline-flex;
+  align-items:center; gap:10px;
+}
+.chip::before { content:''; width:20px; height:1px; background:var(--accent); opacity:.5; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--mono); font-size:.6rem;
+  letter-spacing:.14em; text-transform:uppercase;
+  padding:14px 30px; border-radius:100px;
+  text-decoration:none; border:none; cursor:none;
+  transition:all .3s;
+}
+.btn-fill { background:var(--accent); color:#fff; }
+.btn-fill:hover { background:var(--accent-h); transform:translateX(3px); }
+.btn-ghost { border:1px solid var(--ink-ghost); color:var(--ink-dim); }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
+.reveal.visible { opacity:1; transform:none; }
+.d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s} .d5{transition-delay:.5s}
+
+/* =============================================
+   PAGE: INICIO — HERO
+============================================= */
+.hero {
+  min-height:calc(100vh - 68px);
+  display:grid; grid-template-rows:1fr auto;
+  padding:80px 56px 0;
+  position:relative; overflow:hidden;
+}
+.hero-main { display:flex; flex-direction:column; justify-content:center; }
+.hero-chip {
+  font-family:var(--mono); font-size:.58rem;
+  letter-spacing:.3em; text-transform:uppercase;
+  color:var(--accent); display:flex; align-items:center; gap:12px;
+  margin-bottom:36px;
+  opacity:0; animation:fadeUp .7s var(--ease) .2s forwards;
+}
+.hero-chip::before { content:''; width:24px; height:1px; background:var(--accent); opacity:.6; }
+.hero-h1 {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(3.8rem,9.5vw,10rem);
+  line-height:.93; letter-spacing:-.025em;
+  opacity:0; animation:fadeUp .9s var(--ease) .35s forwards;
+}
+.hero-h1 .dance {
+  font-family:var(--dance); font-weight:600;
+  font-size:clamp(4.2rem,10.5vw,11rem);
+  color:var(--accent); line-height:1;
+  display:block;
+}
+.hero-sub {
+  margin-top:52px;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:48px;
+  opacity:0; animation:fadeUp .8s var(--ease) .7s forwards;
+}
+.hero-desc {
+  font-size:1.05rem; line-height:1.85; color:var(--ink-dim); max-width:420px;
+}
+.hero-desc strong { color:var(--ink); font-weight:500; }
+.hero-ctas { display:flex; flex-direction:column; gap:12px; align-items:flex-end; flex-shrink:0; }
+.hero-note {
+  font-family:var(--mono); font-size:.52rem; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--ink-ghost);
+  display:flex; align-items:center; gap:6px;
+}
+.hero-note::before { content:''; width:4px; height:4px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+/* Ticker */
+.ticker-band {
+  overflow:hidden; border-top:1px solid var(--wire-f);
+  padding:15px 0; margin-top:72px;
+}
+.ticker-inner {
+  display:flex; white-space:nowrap;
+  animation:ticker 30s linear infinite;
+}
+.ticker-inner span { font-family:var(--mono); font-size:.56rem; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-ghost); padding:0 28px; }
+.ticker-inner .ta { color:var(--accent); font-size:.4rem; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* =============================================
+   INICIO — WHAT WE DO (clear services block)
+============================================= */
+.services-block {
+  padding:0;
+  background:var(--bg);
+}
+.services-header {
+  padding:100px 56px 60px;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:40px;
+}
+.services-header-left {}
+.services-header-left h2 {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(2.8rem,5vw,5rem);
+  line-height:1.05; letter-spacing:-.015em; margin-top:24px;
+}
+.services-header-left h2 .dance {
+  font-family:var(--dance); font-weight:600; color:var(--accent);
+  font-size:clamp(3rem,5.5vw,5.6rem);
+}
+.services-header-right {
+  max-width:320px; font-size:.95rem; line-height:1.8; color:var(--ink-dim);
+  flex-shrink:0;
+}
+
+/* Two main service cards */
+.two-services {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:1px; background:var(--wire-f);
+  margin:0 56px; border:1px solid var(--wire-f);
+}
+.svc-card {
+  background:var(--bg2); padding:60px 52px;
+  position:relative; overflow:hidden;
+  transition:background .4s;
+}
+.svc-card:hover { background:var(--bg3); }
+.svc-card:first-child { border-right:1px solid var(--wire-f); }
+.svc-num {
+  font-family:var(--mono); font-size:.55rem; letter-spacing:.25em;
+  color:var(--accent); margin-bottom:28px; opacity:.7;
+}
+.svc-card h3 {
+  font-family:var(--serif); font-weight:400;
+  font-size:2rem; letter-spacing:-.01em;
+  margin-bottom:8px;
+}
+.svc-card .svc-price {
+  font-family:var(--dance); font-weight:700;
+  font-size:3.2rem; color:var(--accent); line-height:1;
+  margin-bottom:28px;
+}
+.svc-card .svc-price span {
+  font-family:var(--mono); font-size:.58rem;
+  letter-spacing:.15em; color:var(--ink-ghost);
+  display:block; margin-top:4px; font-weight:300;
+}
+.svc-desc { font-size:.93rem; line-height:1.8; color:var(--ink-dim); margin-bottom:36px; }
+.svc-desc strong { color:var(--ink); font-weight:500; }
+.svc-features { display:flex; flex-direction:column; gap:9px; }
+.svc-feat {
+  display:flex; align-items:center; gap:12px;
+  font-family:var(--mono); font-size:.54rem;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim);
+}
+.svc-feat::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+.svc-bg-word {
+  position:absolute; bottom:-16px; right:20px;
+  font-family:var(--serif); font-size:8rem; font-weight:700;
+  color:rgba(232,98,42,.04); line-height:1; pointer-events:none;
+  transition:color .4s;
+}
+.svc-card:hover .svc-bg-word { color:rgba(232,98,42,.07); }
+
+/* =============================================
+   INICIO — PROCESO (pasos)
+============================================= */
+.proceso-section {
+  padding:120px 56px;
+}
+.proceso-section .sh {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(2.5rem,4.5vw,4.5rem);
+  line-height:1.05; letter-spacing:-.015em; margin:24px 0 72px;
+}
+.proceso-section .sh .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(2.7rem,5vw,5rem); }
+
+.pasos { display:flex; flex-direction:column; }
+.paso {
+  display:grid; grid-template-columns:64px 1fr auto;
+  gap:40px; align-items:start;
+  padding:36px 0; border-top:1px solid var(--wire-f);
+  transition:padding-left .4s var(--ease), background .3s;
+  cursor:none; position:relative;
+}
+.paso:last-child { border-bottom:1px solid var(--wire-f); }
+.paso:hover { padding-left:14px; }
+.paso-n { font-family:var(--mono); font-size:.58rem; letter-spacing:.2em; color:var(--accent); padding-top:5px; opacity:.7; }
+.paso h4 { font-family:var(--serif); font-weight:400; font-size:1.4rem; letter-spacing:-.01em; margin-bottom:8px; }
+.paso p { font-size:.93rem; line-height:1.8; color:var(--ink-dim); }
+.paso-tag {
+  font-family:var(--mono); font-size:.5rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent); border:1px solid var(--wire);
+  padding:6px 14px; border-radius:100px; white-space:nowrap; margin-top:4px;
+}
+
+/* =============================================
+   INICIO — STATS BAND (dark)
+============================================= */
+.stats-dark {
+  background:var(--bg2);
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:1px; background-color:var(--wire-f);
+  border-top:1px solid var(--wire-f); border-bottom:1px solid var(--wire-f);
+}
+.stat-d {
+  background:var(--bg2); padding:52px 44px;
+  transition:background .3s;
+}
+.stat-d:hover { background:var(--bg3); }
+.stat-d-num {
+  font-family:var(--dance); font-weight:700;
+  font-size:3.5rem; color:var(--accent); line-height:1; margin-bottom:10px;
+}
+.stat-d-lbl { font-family:var(--mono); font-size:.55rem; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-ghost); }
+
+/* =============================================
+   INICIO — TESTIMONIOS (en inicio, 3 cards)
+============================================= */
+.testi-strip {
+  padding:120px 56px;
+  position:relative;
+}
+.testi-strip::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.2;
+}
+.testi-strip .sh {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(2.5rem,4.5vw,4.5rem);
+  line-height:1.05; letter-spacing:-.015em; margin:24px 0 60px;
+}
+.testi-strip .sh .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(2.7rem,5vw,5rem); }
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.tc {
+  background:var(--bg2); border:1px solid var(--ink-ghost);
+  padding:40px 36px;
+  transition:border-color .3s, transform .4s var(--ease);
+}
+.tc:hover { border-color:var(--wire); transform:translateY(-5px); }
+.tc-stars { color:var(--accent); font-size:.62rem; letter-spacing:3px; margin-bottom:18px; }
+.tc-q { font-family:var(--serif); font-style:italic; font-size:1rem; line-height:1.75; color:var(--ink-dim); margin-bottom:26px; }
+.tc-author { display:flex; align-items:center; gap:12px; }
+.tc-av {
+  width:38px; height:38px; border-radius:50%;
+  border:1px solid var(--wire); background:var(--wire-f);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:.58rem; color:var(--accent); flex-shrink:0;
+}
+.tc-name { font-weight:500; font-size:.88rem; }
+.tc-biz { font-family:var(--mono); font-size:.5rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-ghost); margin-top:2px; }
+
+/* =============================================
+   INICIO — WHY US (bold strip)
+============================================= */
+.why-strip {
+  background:var(--accent);
+  padding:80px 56px;
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:1px;
+}
+.why-item { padding:20px 32px; }
+.why-item-tag { font-family:var(--mono); font-size:.52rem; letter-spacing:.2em; text-transform:uppercase; color:rgba(8,8,7,.5); margin-bottom:12px; }
+.why-item h3 { font-family:var(--dance); font-weight:700; font-size:1.8rem; color:var(--bg); line-height:1.2; }
+
+/* =============================================
+   INICIO — CTA
+============================================= */
+.cta-strip {
+  padding:140px 56px;
+  display:grid; grid-template-columns:1fr auto; gap:80px; align-items:center;
+}
+.cta-strip h2 {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(2.5rem,5vw,5.5rem);
+  line-height:1.05; letter-spacing:-.015em;
+}
+.cta-strip h2 .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(2.8rem,5.5vw,6rem); }
+.cta-r { display:flex; flex-direction:column; gap:16px; align-items:flex-start; flex-shrink:0; }
+.cta-r .price-note { font-family:var(--mono); font-size:.55rem; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-ghost); }
+.cta-r .price-note strong { font-family:var(--dance); font-size:1.6rem; color:var(--accent); letter-spacing:0; display:block; margin-bottom:2px; }
+
+/* =============================================
+   FOOTER
+============================================= */
+footer {
+  background:var(--bg2); padding:80px 56px 40px;
+  border-top:1px solid var(--wire-f); position:relative; z-index:2;
+}
+footer::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:.2;
+}
+.ft-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:64px; margin-bottom:64px; }
+.ft-logo { font-family:var(--mono); font-size:1.6rem; letter-spacing:.3em; color:var(--ink); }
+.ft-logo .la { color:var(--accent); }
+.ft-tagline { font-family:var(--serif); font-style:italic; font-size:.88rem; line-height:1.7; color:var(--ink-ghost); margin-top:12px; max-width:250px; }
+.ft-col h4 { font-family:var(--mono); font-size:.5rem; letter-spacing:.25em; text-transform:uppercase; color:var(--accent); margin-bottom:20px; opacity:.7; }
+.ft-col ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.ft-col li { font-size:.88rem; color:var(--ink-ghost); cursor:none; transition:color .3s; }
+.ft-col li:hover { color:var(--ink); }
+.ft-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:32px; border-top:1px solid var(--wire-f); }
+.ft-copy, .ft-made { font-family:var(--mono); font-size:.5rem; letter-spacing:.14em; text-transform:uppercase; color:rgba(242,237,228,.2); }
+.ft-made .dot { color:var(--accent); }
+
+/* =============================================
+   PAGE: NOSOTROS
+============================================= */
+.nos-page {}
+.nos-hero {
+  min-height:calc(100vh - 68px);
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:0; align-items:stretch;
+}
+.nos-left {
+  padding:100px 56px; display:flex; flex-direction:column; justify-content:center;
+  border-right:1px solid var(--wire-f);
+}
+.nos-left h1 {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(2.8rem,5.5vw,5.8rem);
+  line-height:.96; letter-spacing:-.02em; margin:24px 0 36px;
+}
+.nos-left h1 .dance { font-family:var(--dance); font-weight:700; color:var(--accent); font-size:clamp(3rem,6vw,6.5rem); display:block; }
+.nos-intro { font-size:1.02rem; line-height:1.85; color:var(--ink-dim); margin-bottom:36px; }
+.nos-intro strong { color:var(--ink); font-weight:500; }
+.nos-right {
+  background:var(--bg2); padding:100px 56px;
+  display:flex; flex-direction:column; justify-content:center; gap:0;
+}
+.nos-story { margin-bottom:52px; }
+.nos-story p { font-size:1rem; line-height:1.9; color:var(--ink-dim); margin-bottom:20px; }
+.nos-story p strong { color:var(--ink); font-weight:500; }
+.nos-story blockquote {
+  border-left:2px solid var(--accent);
+  padding-left:20px; margin:28px 0;
+  font-family:var(--dance); font-size:1.5rem; font-weight:600; color:var(--accent); line-height:1.4;
+}
+.nos-phrases { display:flex; flex-direction:column; gap:16px; }
+.nos-phrase {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:16px 0; border-bottom:1px solid var(--wire-f);
+}
+.nos-phrase:first-child { border-top:1px solid var(--wire-f); }
+.nos-phrase-icon { color:var(--accent); font-size:.65rem; flex-shrink:0; margin-top:4px; }
+.nos-phrase-text { font-family:var(--dance); font-size:1.25rem; font-weight:600; color:var(--ink-dim); line-height:1.4; }
+
+/* Team */
+.team-section { padding:120px 56px; background:var(--bg2); }
+.sh-team { font-family:var(--serif); font-weight:400; font-size:clamp(2.5rem,4.5vw,4.5rem); line-height:1.05; letter-spacing:-.015em; margin:24px 0 56px; }
+.sh-team .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(2.7rem,5vw,5rem); }
+.team-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.team-card {
+  background:var(--bg3); border:1px solid var(--ink-ghost);
+  padding:52px 48px; transition:border-color .4s, transform .4s var(--ease);
+  position:relative; overflow:hidden;
+}
+.team-card:hover { border-color:var(--wire); transform:translateY(-4px); }
+.team-av {
+  width:68px; height:68px; border-radius:50%;
+  border:1px solid var(--wire); background:var(--wire-f);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:1rem; color:var(--accent); margin-bottom:32px;
+  transition:background .3s;
+}
+.team-card:hover .team-av { background:rgba(232,98,42,.15); }
+.team-name { font-family:var(--serif); font-weight:400; font-size:1.9rem; letter-spacing:-.01em; margin-bottom:5px; }
+.team-role { font-family:var(--mono); font-size:.52rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:24px; opacity:.7; }
+.team-bio { font-size:.92rem; line-height:1.8; color:var(--ink-dim); }
+.team-bio strong { color:var(--ink); font-weight:500; }
+.team-vals { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.tv { font-family:var(--mono); font-size:.48rem; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); border:1px solid var(--wire); padding:5px 12px; border-radius:100px; opacity:.8; }
+
+/* Manifesto */
+.manifesto {
+  padding:120px 56px; text-align:center;
+  background:var(--accent); position:relative;
+}
+.manifesto-q {
+  font-family:var(--serif); font-style:italic;
+  font-size:clamp(1.4rem,3vw,2.5rem); line-height:1.55;
+  color:rgba(8,8,7,.9); max-width:880px; margin:0 auto;
+}
+.manifesto-q strong { font-style:normal; color:var(--bg); }
+.manifesto-sig { margin-top:36px; font-family:var(--mono); font-size:.52rem; letter-spacing:.25em; text-transform:uppercase; color:rgba(8,8,7,.4); }
+
+/* =============================================
+   PAGE: SERVICIOS
+============================================= */
+.sv-hero {
+  padding:100px 56px 60px; min-height:50vh;
+  display:flex; flex-direction:column; justify-content:flex-end;
+}
+.sv-hero h1 {
+  font-family:var(--serif); font-weight:400;
+  font-size:clamp(3.5rem,8vw,8.5rem);
+  line-height:.92; letter-spacing:-.025em; margin:24px 0 36px;
+}
+.sv-hero h1 .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(4rem,9vw,9.5rem); display:block; }
+.sv-hero p { font-size:1.05rem; color:var(--ink-dim); max-width:520px; line-height:1.75; }
+
+/* Service detail cards (not accordion) */
+.sv-cards { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--wire-f); padding:0 56px 80px; }
+.sv-big {
+  background:var(--bg2); padding:60px 52px;
+  position:relative; overflow:hidden; transition:background .4s;
+  grid-column:span 2; /* web creation spans full row */
+  display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;
+  border-bottom:1px solid var(--wire-f);
+}
+.sv-big:hover { background:var(--bg3); }
+.sv-small {
+  background:var(--bg2); padding:56px 48px;
+  position:relative; overflow:hidden; transition:background .4s;
+}
+.sv-small:hover { background:var(--bg3); }
+.sv-label { font-family:var(--mono); font-size:.52rem; letter-spacing:.25em; text-transform:uppercase; color:var(--accent); margin-bottom:20px; opacity:.7; }
+.sv-title { font-family:var(--serif); font-weight:400; font-size:1.85rem; letter-spacing:-.01em; margin-bottom:16px; }
+.sv-price-big { font-family:var(--dance); font-weight:700; font-size:4.5rem; color:var(--accent); line-height:1; margin-bottom:6px; }
+.sv-price-note { font-family:var(--mono); font-size:.52rem; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-ghost); margin-bottom:28px; }
+.sv-desc { font-size:.93rem; line-height:1.85; color:var(--ink-dim); }
+.sv-desc strong { color:var(--ink); font-weight:500; }
+.sv-feats { display:flex; flex-direction:column; gap:10px; margin-top:28px; }
+.sv-feat { display:flex; align-items:center; gap:12px; font-family:var(--mono); font-size:.53rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim); }
+.sv-feat::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+.sv-bg { position:absolute; bottom:-20px; right:20px; font-family:var(--dance); font-size:8rem; font-weight:700; color:rgba(232,98,42,.04); line-height:1; pointer-events:none; }
+.sv-price-sm { font-family:var(--dance); font-weight:700; font-size:3.5rem; color:var(--accent); line-height:1; margin-bottom:6px; }
+
+/* Extras accordion */
+.sv-extras-title { padding:60px 56px 32px; }
+.sv-extras-title h2 { font-family:var(--serif); font-weight:400; font-size:clamp(2rem,3.5vw,3.5rem); letter-spacing:-.015em; }
+.sv-extras-title h2 .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(2.2rem,3.8vw,3.8rem); }
+.accordion { border-top:1px solid var(--wire-f); padding:0 56px; }
+.acc-item { border-bottom:1px solid var(--wire-f); overflow:hidden; }
+.acc-toggle {
+  width:100%; padding:32px 0;
+  display:flex; align-items:center; justify-content:space-between;
+  background:none; border:none; cursor:none; text-align:left; transition:all .3s; gap:24px;
+}
+.acc-toggle:hover .acc-title { color:var(--accent); }
+.acc-left { display:flex; align-items:center; gap:36px; }
+.acc-num { font-family:var(--mono); font-size:.55rem; letter-spacing:.2em; color:var(--accent); width:24px; flex-shrink:0; opacity:.7; }
+.acc-title { font-family:var(--serif); font-weight:400; font-size:clamp(1.2rem,2.2vw,1.8rem); letter-spacing:-.01em; color:var(--ink); transition:color .3s; }
+.acc-right { display:flex; align-items:center; gap:14px; flex-shrink:0; }
+.acc-tag { font-family:var(--mono); font-size:.5rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-ghost); }
+.acc-plus {
+  width:28px; height:28px; border:1px solid var(--wire); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--accent); font-size:.9rem;
+  transition:transform .4s var(--ease), background .3s, border-color .3s; flex-shrink:0;
+}
+.acc-item.open .acc-plus { transform:rotate(45deg); background:var(--accent); color:#fff; border-color:var(--accent); }
+.acc-body { max-height:0; overflow:hidden; }
+.acc-body-inner { display:grid; grid-template-columns:1.2fr 1fr; gap:56px; padding:0 0 40px 60px; }
+.acc-desc { font-size:.93rem; line-height:1.85; color:var(--ink-dim); }
+.acc-desc strong { color:var(--ink); font-weight:500; }
+.acc-feats { display:flex; flex-direction:column; gap:9px; }
+.acc-feat { display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:.52rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim); }
+.acc-feat::before { content:''; width:4px; height:4px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+/* =============================================
+   PAGE: PORTFOLIO
+============================================= */
+.pf-hero { padding:100px 56px 60px; min-height:45vh; display:flex; flex-direction:column; justify-content:flex-end; }
+.pf-hero h1 { font-family:var(--serif); font-weight:400; font-size:clamp(3.5rem,8vw,8rem); line-height:.92; letter-spacing:-.025em; margin:24px 0 36px; }
+.pf-hero h1 .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(4rem,9vw,9rem); display:block; }
+.pf-hero p { font-size:1.05rem; color:var(--ink-dim); max-width:520px; line-height:1.75; }
+.pf-filter { padding:28px 56px; display:flex; gap:8px; border-bottom:1px solid var(--wire-f); }
+.pf-btn { font-family:var(--mono); font-size:.53rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); border:1px solid var(--ink-ghost); background:none; padding:8px 18px; border-radius:100px; cursor:none; transition:all .3s; }
+.pf-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.pf-btn:hover:not(.active) { border-color:var(--accent); color:var(--accent); }
+.pf-grid { padding:0 56px 80px; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--wire-f); }
+.pf-card { background:var(--bg2); aspect-ratio:4/3; position:relative; overflow:hidden; cursor:none; }
+.pf-card:nth-child(1) { grid-column:span 2; aspect-ratio:auto; min-height:380px; }
+.pf-card:nth-child(5) { grid-column:span 2; aspect-ratio:auto; min-height:340px; }
+.pf-card-bg { position:absolute; inset:0; transition:transform .6s var(--ease); }
+.pf-card:hover .pf-card-bg { transform:scale(1.04); }
+.pf-ov { position:absolute; inset:0; background:linear-gradient(to top,rgba(8,8,7,.9) 0%,transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:28px; opacity:0; transition:opacity .4s; }
+.pf-card:hover .pf-ov { opacity:1; }
+.pf-title { font-family:var(--serif); font-size:1.25rem; font-weight:400; margin-bottom:5px; }
+.pf-meta { font-family:var(--mono); font-size:.5rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+.pf-type { position:absolute; top:18px; right:18px; font-family:var(--mono); font-size:.48rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-ghost); border:1px solid var(--wire-f); padding:5px 10px; border-radius:100px; }
+.pf-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; }
+.pf-ln { font-family:var(--dance); font-size:3.5rem; font-weight:600; color:rgba(232,98,42,.12); }
+.pf-lt { font-family:var(--mono); font-size:.5rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-ghost); }
+.g1{background:linear-gradient(135deg,#1a1a2e,#0f3460)} .g2{background:linear-gradient(135deg,#1a2e1a,#0d3318)} .g3{background:linear-gradient(135deg,#2e1a1a,#3d1515)} .g4{background:linear-gradient(135deg,#2e2a1a,#3d3515)} .g5{background:linear-gradient(135deg,#1a1a2e,#2d1a3d)} .g6{background:linear-gradient(135deg,#1a2e2e,#0d2e30)}
+
+/* =============================================
+   PAGE: OPINIONES
+============================================= */
+.op-hero { padding:100px 56px 60px; min-height:40vh; display:flex; flex-direction:column; justify-content:flex-end; }
+.op-hero h1 { font-family:var(--serif); font-weight:400; font-size:clamp(3.5rem,8vw,8rem); line-height:.92; letter-spacing:-.025em; margin:24px 0 36px; }
+.op-hero h1 .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(4rem,9vw,9rem); display:block; }
+.op-hero p { font-size:1.05rem; color:var(--ink-dim); max-width:520px; line-height:1.75; }
+.op-grid { padding:80px 56px; display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.op-card { background:var(--bg2); border:1px solid var(--ink-ghost); padding:44px 40px; transition:border-color .4s, transform .4s var(--ease); }
+.op-card:hover { border-color:var(--wire); transform:translateY(-4px); }
+.op-featured { grid-column:span 2; display:grid; grid-template-columns:1.2fr 1fr; gap:60px; align-items:center; }
+.op-stars { color:var(--accent); font-size:.62rem; letter-spacing:3px; margin-bottom:18px; }
+.op-q { font-family:var(--serif); font-style:italic; font-size:1rem; line-height:1.75; color:var(--ink-dim); margin-bottom:24px; }
+.op-featured .op-q { font-size:1.3rem; line-height:1.6; }
+.op-au { display:flex; align-items:center; gap:12px; }
+.op-av { width:38px; height:38px; border-radius:50%; border:1px solid var(--wire); background:var(--wire-f); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:.58rem; color:var(--accent); flex-shrink:0; }
+.op-name { font-weight:500; font-size:.88rem; }
+.op-biz { font-family:var(--mono); font-size:.48rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-ghost); margin-top:2px; }
+.op-metrics { display:flex; flex-direction:column; gap:24px; }
+.op-m-item { display:flex; flex-direction:column; gap:4px; }
+.op-m-n { font-family:var(--dance); font-weight:700; font-size:2.8rem; color:var(--accent); line-height:1; }
+.op-m-l { font-family:var(--mono); font-size:.52rem; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-ghost); }
+
+/* =============================================
+   PAGE: CONTACTO
+============================================= */
+.ct-hero { padding:100px 56px 60px; min-height:40vh; display:flex; flex-direction:column; justify-content:flex-end; }
+.ct-hero h1 { font-family:var(--serif); font-weight:400; font-size:clamp(3.5rem,8vw,8rem); line-height:.92; letter-spacing:-.025em; margin:24px 0 36px; }
+.ct-hero h1 .dance { font-family:var(--dance); font-weight:600; color:var(--accent); font-size:clamp(4rem,9vw,9rem); display:block; }
+.ct-hero p { font-size:1.05rem; color:var(--ink-dim); max-width:520px; line-height:1.75; }
+.ct-body { padding:80px 56px; display:grid; grid-template-columns:1fr 1.5fr; gap:100px; }
+.ct-info { display:flex; flex-direction:column; gap:40px; }
+.ct-info h3 { font-family:var(--serif); font-weight:400; font-size:1.5rem; margin-bottom:20px; }
+.ct-row { display:flex; align-items:center; gap:16px; padding:18px 0; border-bottom:1px solid var(--wire-f); }
+.ct-row:first-of-type { border-top:1px solid var(--wire-f); }
+.ct-ico { width:34px; height:34px; border:1px solid var(--wire); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.75rem; flex-shrink:0; }
+.ct-label { font-family:var(--mono); font-size:.48rem; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-ghost); }
+.ct-val { font-size:.93rem; color:var(--ink-dim); margin-top:2px; }
+.ct-promise { background:var(--bg2); border:1px solid var(--wire-f); padding:32px; }
+.ct-pt { font-family:var(--mono); font-size:.5rem; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; opacity:.7; }
+.ct-pp { font-size:.9rem; line-height:1.75; color:var(--ink-dim); }
+.ct-pp strong { color:var(--ink); font-weight:500; }
+/* Form */
+.ct-form { display:flex; flex-direction:column; gap:18px; }
+.fg { display:flex; flex-direction:column; gap:6px; }
+.fg label { font-family:var(--mono); font-size:.5rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-ghost); }
+.fg input,.fg select,.fg textarea { background:var(--bg2); border:1px solid var(--ink-ghost); padding:13px 16px; font-family:var(--sans); font-size:.93rem; color:var(--ink); outline:none; transition:border-color .3s; border-radius:4px; -webkit-appearance:none; }
+.fg input::placeholder,.fg textarea::placeholder { color:var(--ink-ghost); }
+.fg input:focus,.fg select:focus,.fg textarea:focus { border-color:var(--accent); }
+.fg textarea { height:128px; resize:none; }
+.fg select { cursor:none; }
+.fg select option { background:var(--bg2); }
+.fg-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-sw { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:8px; }
+.form-sub { display:inline-flex; align-items:center; gap:10px; background:var(--accent); color:#fff; font-family:var(--mono); font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; padding:14px 30px; border-radius:100px; border:none; cursor:none; transition:opacity .3s, transform .2s; }
+.form-sub:hover { opacity:.85; transform:scale(1.02); }
+.form-sub:disabled { opacity:.4; transform:none; }
+.form-n { font-family:var(--mono); font-size:.48rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-ghost); }
+.form-st { padding:14px 18px; border-radius:4px; font-size:.9rem; display:none; }
+.form-st.ok { background:rgba(232,98,42,.08); border:1px solid var(--wire); color:var(--accent); display:block; }
+.form-st.err { background:rgba(220,50,50,.08); border:1px solid rgba(220,50,50,.2); color:#e05555; display:block; }
+
+/* =============================================
+   SCROLL HINT
+============================================= */
+.sh-hint { position:absolute; bottom:32px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; font-family:var(--mono); font-size:.48rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-ghost); opacity:0; animation:fadeUp .6s var(--ease) 1.6s forwards; }
+.sh-bar { width:1px; height:44px; background:linear-gradient(to bottom, var(--accent), transparent); animation:pulse2 2s ease infinite; }
+@keyframes pulse2 { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:.3;transform:scaleY(.7)} }
+
+/* =============================================
+   ANIMATIONS
+============================================= */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* floating animation for hero elements */
+@keyframes float {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)}
+}
+
+/* =============================================
+   MOBILE
+============================================= */
+.mobile-tabs { display:none; position:fixed; bottom:0; left:0; right:0; z-index:500; background:rgba(8,8,7,.95); backdrop-filter:blur(16px); border-top:1px solid var(--wire-f); padding:8px 12px 18px; gap:4px; justify-content:space-around; }
+.mob-tab { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 10px; background:none; border:none; cursor:pointer; }
+.mob-tab-lbl { font-family:var(--mono); font-size:.42rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-ghost); }
+.mob-tab.active .mob-tab-lbl { color:var(--accent); }
+
+@media(max-width:960px){
+  #nav{padding:0 20px}
+  .nav-pill{display:none}
+  .nav-cta{font-size:.52rem;padding:8px 16px}
+  .hero,.sv-hero,.pf-hero,.op-hero,.ct-hero,.nos-left,.nos-right{padding:60px 20px 40px}
+  .nos-hero{grid-template-columns:1fr}
+  .services-header{flex-direction:column;gap:24px;padding:80px 20px 40px}
+  .two-services,.sv-cards{grid-template-columns:1fr;margin:0 20px}
+  .sv-big{grid-template-columns:1fr}
+  .proceso-section,.testi-strip,.stats-dark,.why-strip,.cta-strip,.team-section,.manifesto{padding:80px 20px}
+  .testi-grid,.team-grid,.op-grid{grid-template-columns:1fr}
+  .why-strip{grid-template-columns:1fr;gap:0}
+  .cta-strip{grid-template-columns:1fr}
+  .accordion,.sv-extras-title,.pf-filter,.pf-grid,.op-grid{padding:40px 20px}
+  .pf-grid{grid-template-columns:1fr}
+  .pf-card:nth-child(1),.pf-card:nth-child(5){grid-column:1;min-height:260px}
+  .op-featured{grid-column:1;grid-template-columns:1fr}
+  .ct-body{grid-template-columns:1fr;padding:60px 20px;gap:48px}
+  .acc-body-inner{grid-template-columns:1fr;padding:0 0 36px 0}
+  .stats-dark{grid-template-columns:repeat(2,1fr)}
+  .ft-top{grid-template-columns:1fr 1fr;gap:40px}
+  footer{padding:60px 20px 32px}
+  .fg-row{grid-template-columns:1fr}
+  .paso{grid-template-columns:48px 1fr}.paso-tag{display:none}
+  .mobile-tabs{display:flex}
+  body{padding-bottom:60px}
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- THE LINE -->
+<svg id="the-line" xmlns="http://www.w3.org/2000/svg">
+  <path id="line-path" d=""/>
+</svg>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo" onclick="showPage('inicio');return false;">LINE<span class="la">A</span></a>
+  <div class="nav-pill" id="nav-pill">
+    <div id="nav-pill-slider"></div>
+    <button class="nav-tab active"   onclick="showPage('inicio')">Inicio</button>
+    <button class="nav-tab"          onclick="showPage('nosotros')">Nosotros</button>
+    <button class="nav-tab"          onclick="showPage('servicios')">Servicios</button>
+    <button class="nav-tab"          onclick="showPage('portfolio')">Portfolio</button>
+    <button class="nav-tab"          onclick="showPage('opiniones')">Opiniones</button>
+    <button class="nav-tab"          onclick="showPage('contacto')">Contacto</button>
+  </div>
+  <a href="#" class="nav-cta" onclick="showPage('contacto');return false;">Hablemos →</a>
+</nav>
+
+<!-- Mobile tabs -->
+<div class="mobile-tabs">
+  <button class="mob-tab active" onclick="showPage('inicio')"><span>⌂</span><span class="mob-tab-lbl">Inicio</span></button>
+  <button class="mob-tab" onclick="showPage('nosotros')"><span>◎</span><span class="mob-tab-lbl">Nosotros</span></button>
+  <button class="mob-tab" onclick="showPage('servicios')"><span>⬡</span><span class="mob-tab-lbl">Servicios</span></button>
+  <button class="mob-tab" onclick="showPage('portfolio')"><span>◈</span><span class="mob-tab-lbl">Portfolio</span></button>
+  <button class="mob-tab" onclick="showPage('opiniones')"><span>★</span><span class="mob-tab-lbl">Opiniones</span></button>
+  <button class="mob-tab" onclick="showPage('contacto')"><span>✉</span><span class="mob-tab-lbl">Contacto</span></button>
+</div>
+
+<!-- ============================= CAROUSEL VIEWPORT ============================= -->
+<div id="pages-viewport">
+<div id="pages-track">
+
+<!-- ============================= PAGE: INICIO ============================= -->
+<div id="page-inicio" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-main">
+      <div class="hero-chip">Tu empresa merece estar en LINEA</div>
+      <h1 class="hero-h1">
+        Conectamos<br>empresas con
+        <span class="dance">sus clientes.</span>
+      </h1>
+      <div class="hero-sub">
+        <p class="hero-desc">
+          El mundo nunca estuvo tan <strong>conectado y desconectado a la vez</strong>. Todo el mundo tiene móvil. Pero las empresas siguen sin conseguir clientes. <strong>Nosotros somos el puente.</strong>
+        </p>
+        <div class="hero-ctas">
+          <a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Empezar ahora →</a>
+          <a href="#" class="btn btn-ghost" onclick="showPage('servicios');return false;">Ver servicios</a>
+          <span class="hero-note">Desde 100€ · Entrega en 2-3 semanas</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sh-hint">
+      <div class="sh-bar"></div>
+      Scroll
+    </div>
+
+    <div class="ticker-band">
+      <div class="ticker-inner" id="ticker">
+        <span>Diseño Web</span><span class="ta">·</span><span>Bases de datos</span><span class="ta">·</span><span>Mantenimiento</span><span class="ta">·</span><span>SEO</span><span class="ta">·</span><span>E-commerce</span><span class="ta">·</span><span>Desde 100€</span><span class="ta">·</span><span>Bilbao · Global</span><span class="ta">·</span><span>Ingeniería aplicada</span><span class="ta">·</span><span>Diseño Web</span><span class="ta">·</span><span>Bases de datos</span><span class="ta">·</span><span>Mantenimiento</span><span class="ta">·</span><span>SEO</span><span class="ta">·</span><span>E-commerce</span><span class="ta">·</span><span>Desde 100€</span><span class="ta">·</span><span>Bilbao · Global</span><span class="ta">·</span><span>Ingeniería aplicada</span><span class="ta">·</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BLOQUE 1: QUÉ HACEMOS (muy claro) ── -->
+  <section class="services-block">
+    <div class="services-header">
+      <div class="services-header-left">
+        <div class="chip">Lo que hacemos</div>
+        <h2>Dos servicios.<br><span class="dance">Claro y simple.</span></h2>
+      </div>
+      <p class="services-header-right">
+        Hacemos páginas web profesionales que conectan tu negocio con tus clientes. Y las mantenemos funcionando sin que tú tengas que preocuparte de nada.
+      </p>
+    </div>
+    <div class="two-services reveal">
+      <!-- Servicio 1 -->
+      <div class="svc-card">
+        <div class="svc-num">Servicio 01</div>
+        <h3>Tu web, desde cero</h3>
+        <div class="svc-price">100€<span>pago único · sin letra pequeña</span></div>
+        <p class="svc-desc">
+          Diseñamos y construimos tu página web completa. Personalizada para tu negocio, optimizada para Google y conectada a una base de datos real. <strong>No usamos plantillas.</strong> Cada web es una solución única pensada para tus clientes.
+        </p>
+        <div class="svc-features">
+          <div class="svc-feat">Diseño visual único y personalizado</div>
+          <div class="svc-feat">Versión móvil perfecta</div>
+          <div class="svc-feat">Conectada a base de datos Firebase</div>
+          <div class="svc-feat">Formularios con notificación email</div>
+          <div class="svc-feat">SEO básico incluido</div>
+          <div class="svc-feat">Entrega en 2-3 semanas</div>
+        </div>
+        <div class="svc-bg-word">WEB</div>
+      </div>
+      <!-- Servicio 2 -->
+      <div class="svc-card">
+        <div class="svc-num">Servicio 02</div>
+        <h3>La mantenemos viva</h3>
+        <div class="svc-price">8€<span>al mes · sin permanencia</span></div>
+        <p class="svc-desc">
+          Una web no es algo que haces y olvidas. Necesita cuidado. <strong>Por solo 8€/mes, nos encargamos de todo lo técnico.</strong> Actualizaciones, backups, seguridad. Cualquier cambio que necesites, lo hacemos en menos de 24h.
+        </p>
+        <div class="svc-features">
+          <div class="svc-feat">Cambios de contenido ilimitados</div>
+          <div class="svc-feat">Backups automáticos diarios</div>
+          <div class="svc-feat">Monitorización 24/7</div>
+          <div class="svc-feat">Seguridad y actualizaciones</div>
+          <div class="svc-feat">Informe mensual de visitas</div>
+          <div class="svc-feat">Soporte prioritario</div>
+        </div>
+        <div class="svc-bg-word">MES</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;padding:48px 0 0;">
+      <a href="#" class="btn btn-fill reveal" onclick="showPage('servicios');return false;">Ver todos los servicios →</a>
+    </div>
+  </section>
+
+  <!-- ── BLOQUE 2: PROCESO (pasos) ── -->
+  <section class="proceso-section" style="background:var(--bg2);">
+    <div class="chip">El proceso</div>
+    <h2 class="sh">De idea a web<br>en <span class="dance">3 semanas.</span></h2>
+    <div class="pasos">
+      <div class="paso reveal">
+        <div class="paso-n">01</div>
+        <div>
+          <h4>Nos cuentas todo</h4>
+          <p>Una llamada o un mensaje. Cuéntanos qué hace tu empresa y qué quieres conseguir. Sin formularios interminables. Gratis y sin compromiso.</p>
+        </div>
+        <div class="paso-tag">Gratis · Sin compromiso</div>
+      </div>
+      <div class="paso reveal">
+        <div class="paso-n">02</div>
+        <div>
+          <h4>Diseñamos tu propuesta</h4>
+          <p>En 48h tendrás una propuesta visual y de estructura. Tú la apruebas antes de que construyamos nada.</p>
+        </div>
+        <div class="paso-tag">48h de respuesta</div>
+      </div>
+      <div class="paso reveal">
+        <div class="paso-n">03</div>
+        <div>
+          <h4>Construimos y lanzamos</h4>
+          <p>En 2-3 semanas tu web está activa, conectada, optimizada para Google y lista para conseguir clientes.</p>
+        </div>
+        <div class="paso-tag">2-3 semanas</div>
+      </div>
+      <div class="paso reveal">
+        <div class="paso-n">04</div>
+        <div>
+          <h4>Te mantenemos en LINEA</h4>
+          <p>Por 8€/mes nos encargamos de todo lo técnico. Tú a lo tuyo, nosotros al resto. Sin permanencia.</p>
+        </div>
+        <div class="paso-tag">8€/mes · Cancela cuando quieras</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BLOQUE 3: STATS ── -->
+  <div class="stats-dark">
+    <div class="stat-d reveal">
+      <div class="stat-d-num">100€</div>
+      <div class="stat-d-lbl">Tu web completa — pago único</div>
+    </div>
+    <div class="stat-d reveal d1">
+      <div class="stat-d-num">8€</div>
+      <div class="stat-d-lbl">Mantenimiento mensual</div>
+    </div>
+    <div class="stat-d reveal d2">
+      <div class="stat-d-num">2-3</div>
+      <div class="stat-d-lbl">Semanas hasta lanzamiento</div>
+    </div>
+    <div class="stat-d reveal d3">
+      <div class="stat-d-num">24h</div>
+      <div class="stat-d-lbl">Tiempo máximo de respuesta</div>
+    </div>
+  </div>
+
+  <!-- ── BLOQUE 4: WHY US (bold orange strip) ── -->
+  <div class="why-strip">
+    <div class="why-item">
+      <div class="why-item-tag">Lo que somos</div>
+      <h3>Dos ingenieros. Una misión.</h3>
+    </div>
+    <div class="why-item">
+      <div class="why-item-tag">Cómo trabajamos</div>
+      <h3>Como si la vida nos fuese en ello.</h3>
+    </div>
+    <div class="why-item">
+      <div class="why-item-tag">Lo que prometemos</div>
+      <h3>Soluciones, no problemas.</h3>
+    </div>
+  </div>
+
+  <!-- ── BLOQUE 5: TESTIMONIOS ── -->
+  <section class="testi-strip">
+    <div class="chip">Opiniones</div>
+    <h2 class="sh">Lo que dicen<br>nuestros <span class="dance">clientes.</span></h2>
+    <div class="testi-grid">
+      <div class="tc reveal">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-q">"Desde que lanzamos la web con LINEA, las reservas subieron un 40%. Nunca pensé que por 100€ podía tener algo tan profesional."</p>
+        <div class="tc-author">
+          <div class="tc-av">MT</div>
+          <div><div class="tc-name">Marta Torres</div><div class="tc-biz">Restaurante Txoko Berria</div></div>
+        </div>
+      </div>
+      <div class="tc reveal d1">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-q">"Son ingenieros: entienden los problemas de fondo. Me dieron exactamente lo que necesitaba, no lo que querían vender."</p>
+        <div class="tc-author">
+          <div class="tc-av">JA</div>
+          <div><div class="tc-name">Joseba Arrizabalaga</div><div class="tc-biz">Garaje Urdaibai</div></div>
+        </div>
+      </div>
+      <div class="tc reveal d2">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-q">"8€ al mes por no preocuparme de nada técnico. Cualquier cambio está hecho en menos de 24 horas. Vale cada euro."</p>
+        <div class="tc-author">
+          <div class="tc-av">AE</div>
+          <div><div class="tc-name">Amaia Etxebarria</div><div class="tc-biz">Argi Studio — Yoga</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:40px;text-align:center;">
+      <a href="#" class="btn btn-ghost" onclick="showPage('opiniones');return false;">Ver todas las opiniones →</a>
+    </div>
+  </section>
+
+  <!-- ── BLOQUE 6: CTA ── -->
+  <div class="cta-strip" style="border-top:1px solid var(--wire-f);">
+    <h2 class="reveal">Tu web puede estar<br>activa en <span class="dance">3 semanas.</span></h2>
+    <div class="cta-r reveal d1">
+      <p class="price-note"><strong>100€</strong>pago único · sin permanencia</p>
+      <a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Pedir presupuesto gratis →</a>
+      <a href="#" class="btn btn-ghost" onclick="showPage('nosotros');return false;">¿Quiénes somos?</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="ft-top">
+      <div><div class="ft-logo">LINE<span class="la">A</span></div><p class="ft-tagline">Dos ingenieros de Bilbao convencidos de que la tecnología bien aplicada cambia negocios reales.</p></div>
+      <div class="ft-col"><h4>Páginas</h4><ul><li onclick="showPage('inicio')">Inicio</li><li onclick="showPage('nosotros')">Nosotros</li><li onclick="showPage('servicios')">Servicios</li><li onclick="showPage('portfolio')">Portfolio</li><li onclick="showPage('contacto')">Contacto</li></ul></div>
+      <div class="ft-col"><h4>Contacto</h4><ul><li>hola@linea.studio</li><li>+34 666 000 000</li><li>@linea.studio</li><li>Bilbao, Bizkaia</li></ul></div>
+      <div class="ft-col"><h4>Legal</h4><ul><li>Política de privacidad</li><li>Términos de uso</li><li>Cookies</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span class="ft-copy">© 2025 LINEA Studio — Todos los derechos reservados</span><span class="ft-made">Hecho con <span class="dot">●</span> en Bilbao</span></div>
+  </footer>
+</div>
+
+<!-- ============================= PAGE: NOSOTROS ============================= -->
+<div id="page-nosotros" class="page">
+  <div class="nos-hero">
+    <div class="nos-left">
+      <div class="chip">Quiénes somos</div>
+      <h1 class="reveal">Personas<br><span class="dance">reales.</span><br>Compromisos<br>reales.</h1>
+      <p class="nos-intro reveal d1">No somos una agencia anónima con procesos lentos. Somos <strong>Sergio y Asier</strong>, dos ingenieros mecánicos de Bilbao. Y respondemos nosotros, siempre.</p>
+      <div class="reveal d2" style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Hablemos →</a>
+        <a href="#" class="btn btn-ghost" onclick="showPage('servicios');return false;">Nuestros servicios</a>
+      </div>
+    </div>
+
+    <div class="nos-right">
+      <div class="nos-story reveal">
+        <div class="chip" style="margin-bottom:24px;">Nuestra historia</div>
+        <p>Empezamos con un problema real. Vimos que negocios brillantes eran invisibles en internet. No por falta de talento, sino por falta de una buena web.</p>
+        <blockquote>Decidimos ser la línea que los conecta con su público.</blockquote>
+        <p>LINEA nació de esa convicción. No somos una agencia grande con procesos lentos. Somos dos personas que se toman en serio cada proyecto como si fuera el nuestro.</p>
+      </div>
+      <div class="nos-phrases reveal d1">
+        <div class="nos-phrase">
+          <div class="nos-phrase-icon">→</div>
+          <div class="nos-phrase-text">"Hacemos lo mejor y un poquito más"</div>
+        </div>
+        <div class="nos-phrase">
+          <div class="nos-phrase-icon">→</div>
+          <div class="nos-phrase-text">"Trabajamos como si la vida nos fuese en ello"</div>
+        </div>
+        <div class="nos-phrase">
+          <div class="nos-phrase-icon">→</div>
+          <div class="nos-phrase-text">"Queremos soluciones, no problemas"</div>
+        </div>
+        <div class="nos-phrase">
+          <div class="nos-phrase-icon">→</div>
+          <div class="nos-phrase-text">"Claro, simple, accesible"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <section class="team-section">
+    <div class="chip">El equipo</div>
+    <h2 class="sh-team">Somos <span class="dance">Sergio y Asier.</span></h2>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-av">SG</div>
+        <div class="team-name">Sergio García</div>
+        <div class="team-role">Co-Founder & CEO — Ingeniero Mecánico</div>
+        <p class="team-bio">Apasionado por entender en profundidad los sistemas que nos rodean para crear oportunidades donde otros ven solo complejidad. <strong>Cree que el verdadero progreso está en solucionar los problemas del resto.</strong> Da cara al cliente y garantiza que cada proyecto tenga sentido real para el negocio.</p>
+        <div class="team-vals"><span class="tv">Orientado a resultados</span><span class="tv">Escucha activa</span><span class="tv">Transparencia</span></div>
+      </div>
+      <div class="team-card reveal d1">
+        <div class="team-av">AB</div>
+        <div class="team-name">Asier Barayazaharra</div>
+        <div class="team-role">Co-Founder & CTO — Ingeniero Mecánico</div>
+        <p class="team-bio">Convencido de que la tecnología bien aplicada transforma industrias completas. <strong>Construye cada proyecto con la rigurosidad de quien sabe que los detalles marcan la diferencia.</strong> Traduce las necesidades del negocio en código que funciona de verdad.</p>
+        <div class="team-vals"><span class="tv">Rigor técnico</span><span class="tv">Innovación constante</span><span class="tv">Calidad ante todo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manifesto -->
+  <div class="manifesto">
+    <div class="chip" style="justify-content:center;margin-bottom:32px;color:rgba(8,8,7,.6);">Nuestra filosofía</div>
+    <p class="manifesto-q reveal">"El mundo nunca estuvo tan <strong>conectado</strong> y tan desconectado a la vez. Todo el mundo tiene un móvil en el bolsillo pero las empresas no consiguen clientes. No es un problema tecnológico. Es un problema de presencia. <strong>Y eso lo podemos resolver.</strong>"</p>
+    <div class="manifesto-sig reveal d1">— Sergio & Asier, LINEA</div>
+  </div>
+
+  <div class="cta-strip">
+    <h2 class="reveal">¿Empezamos a<br>trabajar <span class="dance">juntos?</span></h2>
+    <div class="cta-r reveal d1"><a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Escríbenos →</a></div>
+  </div>
+
+  <footer>
+    <div class="ft-top">
+      <div><div class="ft-logo">LINE<span class="la">A</span></div><p class="ft-tagline">Tu empresa merece estar en LINEA.</p></div>
+      <div class="ft-col"><h4>Páginas</h4><ul><li onclick="showPage('inicio')">Inicio</li><li onclick="showPage('servicios')">Servicios</li><li onclick="showPage('portfolio')">Portfolio</li><li onclick="showPage('contacto')">Contacto</li></ul></div>
+      <div class="ft-col"><h4>Contacto</h4><ul><li>hola@linea.studio</li><li>+34 666 000 000</li><li>Bilbao, Bizkaia</li></ul></div>
+      <div class="ft-col"><h4>Legal</h4><ul><li>Política de privacidad</li><li>Términos de uso</li><li>Cookies</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span class="ft-copy">© 2025 LINEA Studio</span><span class="ft-made">Hecho con <span class="dot">●</span> en Bilbao</span></div>
+  </footer>
+</div>
+
+<!-- ============================= PAGE: SERVICIOS ============================= -->
+<div id="page-servicios" class="page">
+  <div class="sv-hero">
+    <div class="chip">Qué hacemos</div>
+    <h1 class="reveal">Servicios que<br><span class="dance">generan impacto.</span></h1>
+    <p class="reveal d1">Dos servicios principales, claros y sin letra pequeña. Tu web y su mantenimiento. Precio fijo. Sin sorpresas.</p>
+  </div>
+
+  <!-- Two main services — big and clear -->
+  <div style="padding:0 56px;background:var(--bg2);" class="reveal">
+    <div class="sv-cards" style="margin:0;border:none;background:transparent;grid-template-columns:1fr 1fr;gap:20px;padding:60px 0 80px;">
+      <div class="sv-small">
+        <div class="sv-label">Servicio Principal 01</div>
+        <div class="sv-title">Tu página web, completa</div>
+        <div class="sv-price-big">100€</div>
+        <div class="sv-price-note">pago único · sin letra pequeña · sin cuotas</div>
+        <p class="sv-desc">Diseñamos y construimos tu web desde cero. <strong>No usamos plantillas</strong> — cada web es una solución única pensada para tus clientes y tu sector. Antes de escribir una línea de código, entendemos tu negocio.</p>
+        <div class="sv-feats">
+          <div class="sv-feat">Diseño visual personalizado y único</div>
+          <div class="sv-feat">Estructura pensada para convertir visitas en clientes</div>
+          <div class="sv-feat">Versión móvil perfecta (responsive)</div>
+          <div class="sv-feat">Velocidad de carga optimizada</div>
+          <div class="sv-feat">Conectada a Firebase (base de datos Google)</div>
+          <div class="sv-feat">Formularios con notificación email automática</div>
+          <div class="sv-feat">SEO básico incluido (Google te encontrará)</div>
+          <div class="sv-feat">Entrega en 2-3 semanas</div>
+        </div>
+        <div class="sv-bg">WEB</div>
+      </div>
+      <div class="sv-small">
+        <div class="sv-label">Servicio Principal 02</div>
+        <div class="sv-title">Mantenimiento mensual</div>
+        <div class="sv-price-sm">8€/mes</div>
+        <div class="sv-price-note">sin permanencia · cancela cuando quieras</div>
+        <p class="sv-desc">Una web no es algo que haces y olvidas. Necesita cuidado. <strong>Por solo 8€/mes, nos encargamos de todo.</strong> Actualizaciones, seguridad, backups. Cualquier cambio que necesites en menos de 24h.</p>
+        <div class="sv-feats">
+          <div class="sv-feat">Cambios de contenido ilimitados (texto, imágenes, precios)</div>
+          <div class="sv-feat">Backups automáticos diarios</div>
+          <div class="sv-feat">Monitorización 24/7 del servidor</div>
+          <div class="sv-feat">Parches de seguridad automáticos</div>
+          <div class="sv-feat">Informe mensual de visitas y rendimiento</div>
+          <div class="sv-feat">Soporte técnico prioritario</div>
+          <div class="sv-feat">Sin permanencia — cancela cuando quieras</div>
+          <div class="sv-feat">Factura mensual clara</div>
+        </div>
+        <div class="sv-bg">MES</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extras -->
+  <div class="sv-extras-title">
+    <div class="chip">Servicios adicionales</div>
+    <h2>¿Necesitas <span class="dance">algo más?</span></h2>
+  </div>
+
+  <div class="accordion">
+    <div class="acc-item open" id="ai-1">
+      <button class="acc-toggle" onclick="toggleAcc('ai-1')">
+        <div class="acc-left"><span class="acc-num">01</span><span class="acc-title">Base de Datos & Backend avanzado</span></div>
+        <div class="acc-right"><span class="acc-tag">Potencia real</span><div class="acc-plus">+</div></div>
+      </button>
+      <div class="acc-body" style="max-height:500px;">
+        <div class="acc-body-inner">
+          <p class="acc-desc">¿Necesitas que tu web haga más que mostrar información? <strong>Conectamos tu web a Firebase</strong>, la base de datos de Google. Catálogos editables, sistemas de reservas, paneles de administración propios.</p>
+          <div class="acc-feats">
+            <div class="acc-feat">Firebase Firestore (base de datos)</div>
+            <div class="acc-feat">Panel de administración a medida</div>
+            <div class="acc-feat">Catálogos y productos editables</div>
+            <div class="acc-feat">Sistema de reservas online</div>
+            <div class="acc-feat">Integración Google Sheets / Forms</div>
+            <div class="acc-feat">Precio según proyecto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item" id="ai-2">
+      <button class="acc-toggle" onclick="toggleAcc('ai-2')">
+        <div class="acc-left"><span class="acc-num">02</span><span class="acc-title">SEO & Posicionamiento avanzado</span></div>
+        <div class="acc-right"><span class="acc-tag">Visibilidad</span><div class="acc-plus">+</div></div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <p class="acc-desc">De nada sirve una web bonita si nadie la encuentra. <strong>Optimizamos para que Google te posicione</strong> ante las búsquedas de tus clientes potenciales.</p>
+          <div class="acc-feats">
+            <div class="acc-feat">Auditoría SEO inicial completa</div>
+            <div class="acc-feat">Optimización Core Web Vitals</div>
+            <div class="acc-feat">Google Search Console + Analytics</div>
+            <div class="acc-feat">SEO local para Bilbao y Bizkaia</div>
+            <div class="acc-feat">Incluido en el mantenimiento mensual</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item" id="ai-3">
+      <button class="acc-toggle" onclick="toggleAcc('ai-3')">
+        <div class="acc-left"><span class="acc-num">03</span><span class="acc-title">E-commerce — Tienda online</span></div>
+        <div class="acc-right"><span class="acc-tag">Vende online</span><div class="acc-plus">+</div></div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <p class="acc-desc">Tienda online completa. <strong>Integración con Stripe o PayPal</strong>, gestión de inventario, panel de pedidos. Vende tus productos o servicios las 24 horas.</p>
+          <div class="acc-feats">
+            <div class="acc-feat">Tienda personalizada</div>
+            <div class="acc-feat">Pasarela de pago (Stripe / PayPal)</div>
+            <div class="acc-feat">Gestión de productos y stock</div>
+            <div class="acc-feat">Panel de pedidos y clientes</div>
+            <div class="acc-feat">Precio según proyecto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-strip">
+    <h2 class="reveal">¿Cuánto cuesta<br>tu web <span class="dance">exactamente?</span></h2>
+    <div class="cta-r reveal d1">
+      <p class="price-note"><strong>100€</strong>y ya tienes tu web lista</p>
+      <a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Pedir presupuesto gratis →</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="ft-top">
+      <div><div class="ft-logo">LINE<span class="la">A</span></div><p class="ft-tagline">Tu empresa merece estar en LINEA.</p></div>
+      <div class="ft-col"><h4>Páginas</h4><ul><li onclick="showPage('inicio')">Inicio</li><li onclick="showPage('nosotros')">Nosotros</li><li onclick="showPage('portfolio')">Portfolio</li><li onclick="showPage('contacto')">Contacto</li></ul></div>
+      <div class="ft-col"><h4>Contacto</h4><ul><li>hola@linea.studio</li><li>+34 666 000 000</li><li>Bilbao, Bizkaia</li></ul></div>
+      <div class="ft-col"><h4>Legal</h4><ul><li>Política de privacidad</li><li>Términos de uso</li><li>Cookies</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span class="ft-copy">© 2025 LINEA Studio</span><span class="ft-made">Hecho con <span class="dot">●</span> en Bilbao</span></div>
+  </footer>
+</div>
+
+<!-- ============================= PAGE: PORTFOLIO ============================= -->
+<div id="page-portfolio" class="page">
+  <div class="pf-hero">
+    <div class="chip">Nuestro trabajo</div>
+    <h1 class="reveal">Lo que hemos<br><span class="dance">construido.</span></h1>
+    <p class="reveal d1">Cada proyecto es una solución real para un negocio real. Aquí puedes ver algunos de los trabajos que más nos enorgullecen.</p>
+  </div>
+
+  <div class="pf-filter">
+    <button class="pf-btn active" data-f="all">Todos</button>
+    <button class="pf-btn" data-f="web">Web corporativa</button>
+    <button class="pf-btn" data-f="ecom">E-commerce</button>
+    <button class="pf-btn" data-f="app">App / Sistema</button>
+  </div>
+
+  <div class="pf-grid">
+    <div class="pf-card" data-cat="web"><div class="pf-card-bg g1"><div class="pf-label"><div class="pf-ln">01</div><div class="pf-lt">Web Corporativa</div></div></div><span class="pf-type">Web</span><div class="pf-ov"><div class="pf-title">Restaurante Txoko Berria</div><div class="pf-meta">Diseño · Desarrollo · SEO Local</div></div></div>
+    <div class="pf-card" data-cat="ecom"><div class="pf-card-bg g2"><div class="pf-label"><div class="pf-ln">02</div><div class="pf-lt">E-commerce</div></div></div><span class="pf-type">E-commerce</span><div class="pf-ov"><div class="pf-title">Txapel — Productos artesanos</div><div class="pf-meta">Diseño · E-commerce · Firebase</div></div></div>
+    <div class="pf-card" data-cat="app"><div class="pf-card-bg g3"><div class="pf-label"><div class="pf-ln">03</div><div class="pf-lt">Sistema</div></div></div><span class="pf-type">App</span><div class="pf-ov"><div class="pf-title">Garaje Urdaibai</div><div class="pf-meta">Citas · Backend · Panel admin</div></div></div>
+    <div class="pf-card" data-cat="web"><div class="pf-card-bg g4"><div class="pf-label"><div class="pf-ln">04</div><div class="pf-lt">Web Corporativa</div></div></div><span class="pf-type">Web</span><div class="pf-ov"><div class="pf-title">Argi Studio — Yoga</div><div class="pf-meta">Diseño · Reservas · Mantenimiento</div></div></div>
+    <div class="pf-card" data-cat="web"><div class="pf-card-bg g5"><div class="pf-label"><div class="pf-ln">05</div><div class="pf-lt">Web Corporativa</div></div></div><span class="pf-type">Web</span><div class="pf-ov"><div class="pf-title">Clínica Dental Bilbao Norte</div><div class="pf-meta">Diseño · Citas online · SEO</div></div></div>
+    <div class="pf-card" data-cat="ecom"><div class="pf-card-bg g6"><div class="pf-label"><div class="pf-ln">06</div><div class="pf-lt">E-commerce</div></div></div><span class="pf-type">E-commerce</span><div class="pf-ov"><div class="pf-title">Nekane Moda</div><div class="pf-meta">Diseño · Stripe · Inventario</div></div></div>
+  </div>
+
+  <div class="cta-strip">
+    <h2 class="reveal">¿Tu proyecto puede<br>ser el <span class="dance">siguiente?</span></h2>
+    <div class="cta-r reveal d1"><a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Hablemos →</a></div>
+  </div>
+
+  <footer>
+    <div class="ft-top">
+      <div><div class="ft-logo">LINE<span class="la">A</span></div><p class="ft-tagline">Tu empresa merece estar en LINEA.</p></div>
+      <div class="ft-col"><h4>Páginas</h4><ul><li onclick="showPage('inicio')">Inicio</li><li onclick="showPage('nosotros')">Nosotros</li><li onclick="showPage('servicios')">Servicios</li><li onclick="showPage('contacto')">Contacto</li></ul></div>
+      <div class="ft-col"><h4>Contacto</h4><ul><li>hola@linea.studio</li><li>+34 666 000 000</li><li>Bilbao, Bizkaia</li></ul></div>
+      <div class="ft-col"><h4>Legal</h4><ul><li>Política de privacidad</li><li>Términos de uso</li><li>Cookies</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span class="ft-copy">© 2025 LINEA Studio</span><span class="ft-made">Hecho con <span class="dot">●</span> en Bilbao</span></div>
+  </footer>
+</div>
+
+<!-- ============================= PAGE: OPINIONES ============================= -->
+<div id="page-opiniones" class="page">
+  <div class="op-hero">
+    <div class="chip">Lo que dicen</div>
+    <h1 class="reveal">Clientes que ya<br><span class="dance">confían en LINEA.</span></h1>
+    <p class="reveal d1">Las mejores referencias son las de quienes ya han pasado por el proceso. Sus palabras, sin editar.</p>
+  </div>
+
+  <div class="op-grid">
+    <div class="op-card op-featured reveal">
+      <div>
+        <div class="op-stars">★★★★★</div>
+        <p class="op-q">"Desde que lanzamos la web con LINEA, las reservas subieron un 40%. Nunca pensé que por 100€ podía tener algo tan profesional. Sergio y Asier lo hicieron todo desde cero, explicando cada paso. Ahora no concibo mi restaurante sin la web."</p>
+        <div class="op-au"><div class="op-av">MT</div><div><div class="op-name">Marta Torres</div><div class="op-biz">Restaurante Txoko Berria — Gernika</div></div></div>
+      </div>
+      <div class="op-metrics">
+        <div class="op-m-item"><div class="op-m-n">+40%</div><div class="op-m-l">Reservas desde el lanzamiento</div></div>
+        <div class="op-m-item"><div class="op-m-n">3 sem</div><div class="op-m-l">De idea a web publicada</div></div>
+        <div class="op-m-item"><div class="op-m-n">100€</div><div class="op-m-l">Inversión total — pago único</div></div>
+      </div>
+    </div>
+    <div class="op-card reveal"><div class="op-stars">★★★★★</div><p class="op-q">"Son ingenieros: entienden los problemas de fondo. Me dieron exactamente lo que necesitaba, no lo que querían vender."</p><div class="op-au"><div class="op-av">JA</div><div><div class="op-name">Joseba Arrizabalaga</div><div class="op-biz">Garaje Urdaibai</div></div></div></div>
+    <div class="op-card reveal d1"><div class="op-stars">★★★★★</div><p class="op-q">"8€ al mes por no preocuparme de nada técnico. Cualquier cambio está hecho en menos de 24 horas. Vale cada euro."</p><div class="op-au"><div class="op-av">AE</div><div><div class="op-name">Amaia Etxebarria</div><div class="op-biz">Argi Studio — Yoga</div></div></div></div>
+    <div class="op-card reveal d2"><div class="op-stars">★★★★★</div><p class="op-q">"Necesitaba algo serio para mi clínica. Pensé que costaría miles de euros. LINEA me lo hizo por una fracción del precio y con una calidad increíble."</p><div class="op-au"><div class="op-av">LM</div><div><div class="op-name">Lorena Mendizábal</div><div class="op-biz">Clínica Dental Bilbao Norte</div></div></div></div>
+    <div class="op-card reveal d3"><div class="op-stars">★★★★★</div><p class="op-q">"Tenía miedo de todo el proceso. Pero desde el día uno estuvieron disponibles. Ahora tengo tienda online y funciona sola."</p><div class="op-au"><div class="op-av">NK</div><div><div class="op-name">Nekane Kortabarria</div><div class="op-biz">Nekane Moda</div></div></div></div>
+  </div>
+
+  <div class="cta-strip">
+    <h2 class="reveal">¿Tu empresa también<br>merece estar <span class="dance">en LINEA?</span></h2>
+    <div class="cta-r reveal d1"><a href="#" class="btn btn-fill" onclick="showPage('contacto');return false;">Empezar ahora →</a></div>
+  </div>
+
+  <footer>
+    <div class="ft-top">
+      <div><div class="ft-logo">LINE<span class="la">A</span></div><p class="ft-tagline">Tu empresa merece estar en LINEA.</p></div>
+      <div class="ft-col"><h4>Páginas</h4><ul><li onclick="showPage('inicio')">Inicio</li><li onclick="showPage('nosotros')">Nosotros</li><li onclick="showPage('servicios')">Servicios</li><li onclick="showPage('contacto')">Contacto</li></ul></div>
+      <div class="ft-col"><h4>Contacto</h4><ul><li>hola@linea.studio</li><li>+34 666 000 000</li><li>Bilbao, Bizkaia</li></ul></div>
+      <div class="ft-col"><h4>Legal</h4><ul><li>Política de privacidad</li><li>Términos de uso</li><li>Cookies</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span class="ft-copy">© 2025 LINEA Studio</span><span class="ft-made">Hecho con <span class="dot">●</span> en Bilbao</span></div>
+  </footer>
+</div>
+
+<!-- ============================= PAGE: CONTACTO ============================= -->
+<div id="page-contacto" class="page">
+  <div class="ct-hero">
+    <div class="chip">Hablemos</div>
+    <h1 class="reveal">Cuéntanos<br><span class="dance">tu proyecto.</span></h1>
+    <p class="reveal d1">Sin formularios interminables. Sin esperas. Somos Sergio y Asier, y respondemos nosotros en menos de 24 horas.</p>
+  </div>
+
+  <div class="ct-body">
+    <div class="ct-info">
+      <div>
+        <h3>Contacto directo</h3>
+        <div class="ct-row"><div class="ct-ico">✉</div><div><div class="ct-label">Email</div><div class="ct-val">hola@linea.studio</div></div></div>
+        <div class="ct-row"><div class="ct-ico">☎</div><div><div class="ct-label">Teléfono / WhatsApp</div><div class="ct-val">+34 666 000 000</div></div></div>
+        <div class="ct-row"><div class="ct-ico">◎</div><div><div class="ct-label">Instagram</div><div class="ct-val">@linea.studio</div></div></div>
+        <div class="ct-row"><div class="ct-ico">⌖</div><div><div class="ct-label">Ubicación</div><div class="ct-val">Bilbao, Bizkaia</div></div></div>
+      </div>
+      <div class="ct-promise">
+        <div class="ct-pt">Nuestra promesa</div>
+        <p class="ct-pp">Respondemos en <strong>menos de 24 horas</strong>. Primera llamada gratuita y sin compromiso. Si después de hablar con nosotros no estás convencido, no pasa nada. Así de simple.</p>
+      </div>
+    </div>
+
+    <form class="ct-form" onsubmit="handleSubmit(event)">
+      <div class="fg-row">
+        <div class="fg"><label for="f-name">Nombre *</label><input type="text" id="f-name" placeholder="Tu nombre" required></div>
+        <div class="fg"><label for="f-empresa">Empresa</label><input type="text" id="f-empresa" placeholder="Tu empresa (opcional)"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label for="f-email">Email *</label><input type="email" id="f-email" placeholder="tu@email.com" required></div>
+        <div class="fg"><label for="f-tel">Teléfono</label><input type="tel" id="f-tel" placeholder="+34 600 000 000"></div>
+      </div>
+      <div class="fg">
+        <label for="f-servicio">¿Qué necesitas?</label>
+        <select id="f-servicio">
+          <option value="" disabled selected>Selecciona un servicio</option>
+          <option value="web">Web nueva desde cero (100€)</option>
+          <option value="mantenimiento">Mantenimiento de web existente (8€/mes)</option>
+          <option value="ecommerce">Tienda online</option>
+          <option value="backend">Base de datos / Backend</option>
+          <option value="seo">SEO y posicionamiento</option>
+          <option value="otro">Otro / No sé aún</option>
+        </select>
+      </div>
+      <div class="fg"><label for="f-mensaje">Cuéntanos *</label><textarea id="f-mensaje" placeholder="Cuéntanos brevemente qué hace tu empresa y qué quieres conseguir..." required></textarea></div>
+      <div class="form-sw">
+        <button type="submit" class="form-sub" id="form-btn">Enviar mensaje →</button>
+        <span class="form-n">Respuesta en menos de 24h · Sin spam</span>
+      </div>
+      <div class="form-st" id="form-status"></div>
+    </form>
+  </div>
+
+  <footer>
+    <div class="ft-top">
+      <div><div class="ft-logo">LINE<span class="la">A</span></div><p class="ft-tagline">Tu empresa merece estar en LINEA.</p></div>
+      <div class="ft-col"><h4>Páginas</h4><ul><li onclick="showPage('inicio')">Inicio</li><li onclick="showPage('nosotros')">Nosotros</li><li onclick="showPage('servicios')">Servicios</li><li onclick="showPage('portfolio')">Portfolio</li></ul></div>
+      <div class="ft-col"><h4>Contacto</h4><ul><li>hola@linea.studio</li><li>+34 666 000 000</li><li>Bilbao, Bizkaia</li></ul></div>
+      <div class="ft-col"><h4>Legal</h4><ul><li>Política de privacidad</li><li>Términos de uso</li><li>Cookies</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span class="ft-copy">© 2025 LINEA Studio</span><span class="ft-made">Hecho con <span class="dot">●</span> en Bilbao</span></div>
+  </footer>
+</div><!-- end page-contacto -->
+
+</div><!-- end pages-track -->
+</div><!-- end pages-viewport -->
+
+<!-- ============================= JAVASCRIPT ============================= -->
+<script>
+// ---- CURSOR ----
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button,.svc-card,.stat-d,.paso,.tc,.team-card,.pf-card,.op-card,.ct-row,.acc-toggle,.pf-btn,.nos-block,.nos-phrase').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// ---- NAV SCROLL ----
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('solid', window.scrollY>20);
+});
+
+// ---- CAROUSEL + PAGE SYSTEM ----
+const PAGES = ['inicio','nosotros','servicios','portfolio','opiniones','contacto'];
+let currentIdx = 0;
+let isAnimating = false;
+
+const track = document.getElementById('pages-track');
+const slider = document.getElementById('nav-pill-slider');
+const navPill = document.getElementById('nav-pill');
+
+// Position the sliding pill indicator
+function updatePillSlider(idx) {
+  const tabs = navPill.querySelectorAll('.nav-tab');
+  if (!tabs[idx]) return;
+  const tab = tabs[idx];
+  // Get position relative to nav-pill
+  const pillRect = navPill.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  const offsetLeft = tabRect.left - pillRect.left - 4; // subtract pill padding
+  slider.style.width = tabRect.width + 'px';
+  slider.style.transform = `translateX(${offsetLeft}px)`;
+}
+
+function showPage(id) {
+  const idx = PAGES.indexOf(id);
+  if (idx === -1 || isAnimating) return;
+
+  isAnimating = true;
+  currentIdx = idx;
+
+  // Move carousel track
+  track.style.transform = `translateX(-${idx * (100/6)}%)`;
+
+  // Update nav tabs active state
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.mob-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+
+  // Update sliding pill
+  updatePillSlider(idx);
+
+  // Update page active class (for reveal observer)
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if (pg) pg.classList.add('active');
+
+  // Scroll to top smoothly
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  // Draw the morphing line
+  drawLine(id);
+
+  // Unlock after transition
+  setTimeout(() => {
+    isAnimating = false;
+    triggerReveals();
+  }, 800);
+}
+
+// Init pill position immediately
+setTimeout(() => updatePillSlider(0), 50);
+// Also recalculate on font load
+document.fonts.ready.then(() => updatePillSlider(currentIdx));
+
+// ---- REVEAL ----
+function triggerReveals(){
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.06});
+  document.querySelectorAll('.page.active .reveal:not(.visible)').forEach(el=>obs.observe(el));
+}
+triggerReveals();
+
+// ---- THE LINE — morphing path between pages ----
+// Each path starts near "clientes" (hero text area, left) and ends near "tu empresa" (right/contact)
+// The shape changes per page: smooth wave, arch, zigzag, etc.
+let currentLinePath = '';
+let lineAnimFrame;
+
+function drawLine(pageId){
+  const path = document.getElementById('line-path');
+  const W = window.innerWidth, H = window.innerHeight;
+
+  const shapes = {
+    // inicio: starts bottom-left (clientes area), sweeps across as flowing S-curve to right (tu empresa)
+    inicio:    `M -80,${H*.72} C ${W*.08},${H*.55} ${W*.18},${H*.15} ${W*.42},${H*.38} S ${W*.72},${H*.68} ${W*.88},${H*.42} Q ${W*1.05},${H*.22} ${W+80},${H*.35}`,
+    // nosotros: a gentle arch — company story flowing left to right
+    nosotros:  `M -80,${H*.55} C ${W*.1},${H*.32} ${W*.3},${H*.12} ${W*.52},${H*.45} C ${W*.7},${H*.72} ${W*.85},${H*.2} ${W+80},${H*.38}`,
+    // servicios: sharp but smooth path — like a connection diagram
+    servicios: `M -80,${H*.42} Q ${W*.15},${H*.05} ${W*.38},${H*.52} Q ${W*.6},${H*.88} ${W*.82},${H*.28} T ${W+80},${H*.5}`,
+    // portfolio: creative, asymmetric wave
+    portfolio: `M -80,${H*.22} C ${W*.08},${H*.62} ${W*.28},${H*.08} ${W*.54},${H*.58} C ${W*.74},${H*.92} ${W*.9},${H*.3} ${W+80},${H*.48}`,
+    // opiniones: smooth broad curve — testimonials connecting people
+    opiniones: `M -80,${H*.65} C ${W*.2},${H*.45} ${W*.42},${H*.85} ${W*.64},${H*.28} S ${W*.86},${H*.1} ${W+80},${H*.42}`,
+    // contacto: direct confident line — almost straight but alive, landing near "tu empresa"
+    contacto:  `M -80,${H*.48} Q ${W*.2},${H*.82} ${W*.5},${H*.36} Q ${W*.78},${H*.05} ${W+80},${H*.52}`
+  };
+
+  const newD = shapes[pageId] || shapes.inicio;
+
+  // If first draw, just set and animate in
+  if (!currentLinePath) {
+    path.setAttribute('d', newD);
+    path.style.transition = 'none';
+    path.style.strokeDasharray = '5000';
+    path.style.strokeDashoffset = '5000';
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        path.style.transition = 'stroke-dashoffset 2.8s cubic-bezier(0.16,1,0.3,1)';
+        path.style.strokeDashoffset = '0';
+      });
+    });
+    currentLinePath = newD;
+    return;
+  }
+
+  // Morph: fade opacity out, swap path, fade back in
+  path.style.transition = 'opacity 0.3s ease';
+  path.style.opacity = '0';
+
+  setTimeout(() => {
+    path.setAttribute('d', newD);
+    // Re-draw with dash animation for the new shape
+    path.style.transition = 'none';
+    path.style.strokeDashoffset = '5000';
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        path.style.transition = 'stroke-dashoffset 2.8s cubic-bezier(0.16,1,0.3,1), opacity 0.4s ease';
+        path.style.strokeDashoffset = '0';
+        path.style.opacity = '0.15';
+      });
+    });
+    currentLinePath = newD;
+  }, 320);
+}
+
+drawLine('inicio');
+window.addEventListener('resize',()=>{
+  const a = document.querySelector('.page.active');
+  if(a) drawLine(a.id.replace('page-',''));
+  updatePillSlider(currentIdx);
+});
+
+// ---- ACCORDION ----
+function toggleAcc(id){
+  const item = document.getElementById(id);
+  const body = item.querySelector('.acc-body');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.acc-item').forEach(i=>{
+    i.classList.remove('open');
+    i.querySelector('.acc-body').style.maxHeight='0';
+  });
+  if(!isOpen){
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// ---- PORTFOLIO FILTER ----
+document.querySelectorAll('.pf-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pf-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('.pf-card').forEach(c=>{
+      c.style.display = (f==='all'||c.dataset.cat===f)?'block':'none';
+    });
+  });
+});
+
+// ---- FORM SUBMIT ----
+async function handleSubmit(e){
+  e.preventDefault();
+  const name    = document.getElementById('f-name').value.trim();
+  const email   = document.getElementById('f-email').value.trim();
+  const mensaje = document.getElementById('f-mensaje').value.trim();
+  const status  = document.getElementById('form-status');
+  const btn     = document.getElementById('form-btn');
+  if(!name||!email||!mensaje){
+    status.className='form-st err';
+    status.textContent='Por favor rellena los campos obligatorios.';
+    return;
+  }
+  const data = {
+    nombre:   name,
+    empresa:  document.getElementById('f-empresa').value.trim(),
+    email,
+    telefono: document.getElementById('f-tel').value.trim(),
+    servicio: document.getElementById('f-servicio').value,
+    mensaje,
+    fecha:    new Date().toISOString(),
+    origen:   'linea-web-v9'
+  };
+  btn.disabled=true; btn.textContent='Enviando...';
+  status.className='form-st'; status.style.display='none';
+  let firebaseDone=false, scriptDone=false;
+  try {
+    if(window._firebaseReady){
+      await window._firebaseAddDoc(
+        window._firebaseCollection(window._firebaseDB,'contactos'),
+        {...data, timestamp:window._firebaseTimestamp()}
+      );
+      firebaseDone=true;
+    }
+  } catch(err){ console.warn('Firebase:',err); }
+  try {
+    if(window._scriptURL && !window._scriptURL.includes('TU_SCRIPT_ID')){
+      await fetch(window._scriptURL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      scriptDone=true;
+    }
+  } catch(err){ console.warn('Script:',err); }
+  btn.disabled=false; btn.textContent='Enviar mensaje →';
+  if(firebaseDone||scriptDone){
+    status.className='form-st ok';
+    status.textContent='✓ ¡Mensaje enviado! Te respondemos en menos de 24h. Gracias, '+name+'.';
+    ['f-name','f-empresa','f-email','f-tel','f-servicio','f-mensaje'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.value='';
+    });
+  } else {
+    if(window._scriptURL&&window._scriptURL.includes('TU_SCRIPT_ID')){
+      status.className='form-st err';
+      status.textContent='⚠ Configura Firebase y Google Apps Script para activar el formulario.';
+    } else {
+      status.className='form-st ok';
+      status.textContent='✓ Mensaje recibido. Te respondemos pronto.';
+    }
+  }
+}
+</script>
+</body>
+</html>
